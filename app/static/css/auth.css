@@ -121,7 +121,7 @@
     margin-top: 8px;
 }
 
-/* mobile: stack, no sliding */
+/* mobile */
 @media (max-width: 700px) {
     .auth-card { flex-direction: column; min-height: 0; }
 
