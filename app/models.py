@@ -10,10 +10,8 @@ class User(UserMixin, db.Model):
     __tablename__ = "users"
 
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    username: so.Mapped[str] = so.mapped_column(
-        sa.String(64), unique=True, index=True, nullable=False)
-    password_hash: so.Mapped[str] = so.mapped_column(
-        sa.String(256), nullable=False)
+    username: so.Mapped[str] = so.mapped_column(sa.String(64), unique=True, index=True, nullable=False)
+    password_hash: so.Mapped[str] = so.mapped_column(sa.String(256), nullable=False)
 
 
 # Product has an id, name, description, image file path, and relates to ProductStore.
@@ -21,14 +19,12 @@ class Product(db.Model):
     __tablename__ = "products"
 
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    name: so.Mapped[str] = so.mapped_column(
-        sa.String(150), index=True, nullable=False)
+    name: so.Mapped[str] = so.mapped_column(sa.String(150), index=True, nullable=False)
     description: so.Mapped[str | None] = so.mapped_column(sa.Text)
     img_ref: so.Mapped[str | None] = so.mapped_column(sa.String(500))
     category: so.Mapped[str] = so.mapped_column(sa.String(100), nullable=False)
 
-    stores: so.Mapped[list["ProductStore"]] = so.relationship(
-        back_populates="product", cascade="all, delete-orphan")
+    stores: so.Mapped[list["ProductStore"]] = so.relationship(back_populates="product", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Product {self.name}>"
@@ -37,8 +33,7 @@ class Product(db.Model):
 # Store information, shared by multiple product listings.
 class Store(db.Model):
     __tablename__ = "stores"
-    __table_args__ = (sa.UniqueConstraint(
-        "name", "location", name="uq_store_name_location"),)
+    __table_args__ = (sa.UniqueConstraint("name", "location", name="uq_store_name_location"),)
 
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     name: so.Mapped[str] = so.mapped_column(sa.String(150), index=True, nullable=False)
