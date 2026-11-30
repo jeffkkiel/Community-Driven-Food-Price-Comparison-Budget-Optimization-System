@@ -1,186 +1,178 @@
 # Community-Driven Food Price Comparison & Budget Optimization System
 
-**Group Name:** Philippine Six Seveners
-**Course:** S-CSPC212 - Discrete Structures
-**Section:** BCS22
-**Language / Framework:** Python, Flask, SQL
-**Application Type:** Web-based prototype (Flask + HTML/CSS/JS)
+**Food Price Optimizer** — *Know the price before you go.*
 
-## Group Members
+A Flask web app where shoppers share the food prices they see, compare them across stores, and plan a grocery basket that fits their budget.
 
-- Belnas, Jeff Ezekiel F.
-- Quintela, Justin Matthew O.
-- Trinidad, Ian Kyle F.
-
----
-
-## 1. Project Overview
-
-Food prices vary by store, branch, location, product variant, and date. Consumers often cannot tell which store is cheapest or whether a price they saw last week has changed. This is hardest for individuals and families on a limited budget.
-
-This system organizes food prices into structured, community-contributed records. Registered users submit prices they see in supermarkets and public markets. Anyone logged in can then browse and search records, compare stores, review price history, and plan grocery purchases within a budget.
-
-The project applies concepts from Discrete Structures (sets, relations, logic, and algorithms) to a practical decision-making problem: **where should I buy my groceries to spend the least?**
-
-**Target area:** Bacoor, Dasmariñas, and Imus, Cavite.
-
----
-
-## 2. Features
-
-| Feature | Description | Status |
-|---|---|---|
-| Register / Login | Username and password accounts (Flask-Login, hashed passwords) | Done |
-| Add Price | Pick category, product, city, and store, then enter quantity and total price. Price per item is computed automatically | Done |
-| Browse Products | Filter by category and open a product to see and compare its price in every store | Done |
-| Search | Search a food name from the navbar and see results grouped by city | Done |
-| Day Summary | Pick a date and see all prices reported that day (Manila time) | Done |
-| Price History | Filter every price report by category and city | Done |
-| My Contributions | See the prices you submitted | Done |
-| Dashboard | Community stats (users, stores, foods, updates today) and recent activity | Done |
-| Optimize Budget | Enter a budget and basket, get the cheapest store or a suggested split | Done |
-
----
-
-## 3. Discrete Structures Applied
-
-| Topic | Where it appears |
+| | |
 |---|---|
-| **Sets** | Tables are sets of records. `COUNT(DISTINCT location)` is set cardinality. The optimizer's candidate stores are the intersection of the stores that sell each basket item. |
-| **Relations** | `product_stores` is a relation, a subset of Products × Stores, with price as an extra attribute. Many-to-many and one-to-many relationships, foreign keys, and joins (composition) are used throughout. |
-| **Propositional logic / Boolean algebra** | Add Price saves only if the form, category, location, and store checks all pass: `Save = F ∧ C ∧ L ∧ M`. The error condition follows De Morgan's law: `¬F ∨ ¬C ∨ ¬L ∨ ¬M`. |
-| **Algorithms** | Search (linear scan with filter), grouping results by city, latest-price selection, and the optimizer (total per candidate store, then minimum). |
-| **Quantifiers** *(optimizer)* | A store is valid if for every basket item there exists a listing in that store: `∀ item ∈ basket, ∃ listing(store, item)`. |
+| **Group** | Philippine Six Seveners |
+| **Course** | S-CSPC212 - Discrete Structures |
+| **Section** | BCS22 |
+| **Type** | Web-based prototype |
+
+## Developers
+
+- [Jeff Ezekiel F. Belnas](https://github.com/jeffkkiel)
+- [Justin Matthew O. Quintela](https://github.com/Conflow24)
+- [Ian Kyle F. Trinidad](https://github.com/niqn)
 
 ---
 
-## 4. Tech Stack
+## The Problem
 
-- **Backend:** Python 3.13, Flask
-- **Database:** SQLite via Flask-SQLAlchemy and Flask-Migrate
-- **Forms and security:** Flask-WTF (CSRF protection), Flask-Login, Werkzeug password hashing
-- **Frontend:** HTML (Jinja2 templates), CSS, vanilla JavaScript, Font Awesome icons
+Food prices differ by store, location, and date. It is hard to know which store is cheapest, or whether last week's price still applies, especially on a limited budget.
+
+This system keeps community-submitted price records in one place and answers a practical question: **where should I buy my groceries to spend the least?**
+
+The project focuses on Cavite (such as Bacoor, Dasmariñas, and Imus). The city list also includes other places in the Philippines and abroad.
+
+---
+
+## Features
+
+| Page | What you can do |
+|---|---|
+| **Register / Log in** | Create an account with a username and password. All other pages require login. |
+| **Dashboard** | See community stats (users, stores, foods, updates today) and the 3 latest price reports. |
+| **Search** | Search a food name from the navbar. Results are grouped by city. |
+| **Add Price** | Choose or add a product and store, then enter quantity and total price. The price per item is computed for you. A product image is optional. |
+| **Browse Products** | Filter by category and see each product's most recently reported price and number of stores. |
+| **Product Page** | See the price history of a product in every store that sells it. |
+| **Optimize Budget** | Choose a city, budget, and basket to compare costs. |
+| **Day Summary** | Pick a date and see all prices reported that day (Manila time). |
+| **My Contributions** | See every price you submitted, with totals. |
+
+**Categories:** Fruits, Vegetables, Meat, Seafood, Chilled, Frozen, Snacks, Sweets, Beverages, Rice & Grains, Canned Goods, Condiments, Household, Bakery
+
+---
+
+## How the Budget Optimizer Works
+
+1. Choose a city that has recorded prices, and enter your budget.
+2. Add quantities to your basket. A running total shows how much budget is left.
+3. Click **Calculate plan** to get:
+   - the lowest price for each item and which store has it
+   - the plan total, and whether it is within or over budget
+   - what each store would charge for the whole basket, with missing items listed
+   - the cheapest single store that has everything
+   - how much you save by splitting your shopping instead
+
+The optimizer uses each store's current recorded price. It does not count travel cost or time.
+
+---
+
+## Discrete Structures Applied
+
+| Concept | Where it appears |
+|---|---|
+| **Sets** | The products, stores, and basket items are sets. The number of stores that sell a product is a set's cardinality (`COUNT(DISTINCT store_id)`). |
+| **Relations** | `product_stores` relates Products and Stores (many-to-many), with price as an attribute. Foreign keys also link each price report to a listing and a user. |
+| **Functions** | Price per item is `f(total, quantity) = total / quantity`, where `quantity ≥ 1`. In a chosen city, the optimizer maps each product to exactly one cheapest listing (ties are broken by store name). |
+| **Propositional logic** | A price is saved only if the form (F), category and location (V), store (S), and product (P) checks all pass: `Save = F ∧ V ∧ S ∧ P`. By De Morgan's law, it is rejected when `¬F ∨ ¬V ∨ ¬S ∨ ¬P`. |
+| **Predicate logic** | Let `Sells(s, i)` mean store `s` has a price for item `i`. A store is complete if `∀i ∈ Basket, Sells(s, i)`. It is incomplete if `∃i ∈ Basket, ¬Sells(s, i)`. |
+| **Algorithms** | The optimizer finds the lowest price per item, totals each store's basket, then sorts complete stores first by total. The app also filters search results and groups them by city. |
+
+---
+
+## Tech Stack
+
+- **Backend:** Python, Flask
+- **Database:** SQLite, Flask-SQLAlchemy, Flask-Migrate
+- **Security:** Flask-Login, Flask-WTF (CSRF protection), Werkzeug password hashing
+- **Frontend:** Jinja2, HTML, CSS, vanilla JavaScript, Font Awesome
 - **Hosting:** PythonAnywhere
 
 ---
 
-## 5. Project Structure
+## Getting Started
+
+You need **Python 3.10+** and **Git**.
+
+```bash
+git clone https://github.com/jeffkkiel/Community-Driven-Food-Price-Comparison-Budget-Optimization-System.git
+cd Community-Driven-Food-Price-Comparison-Budget-Optimization-System
+
+python -m venv venv
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS / Linux
+
+pip install -r requirements.txt
+flask --app run db upgrade     # create the database
+python run.py
+```
+
+Open **http://127.0.0.1:5000** and register an account. A new database is empty, so add some prices first.
+
+`python run.py` starts Flask in debug mode. Use it for local development only.
+
+### Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Signs login sessions and CSRF tokens. Use a long random value. |
+| `DATABASE_URL` | Optional. Defaults to a local SQLite file, `app.db`. |
+
+Set these as system environment variables before starting the app. `config.py` is read before `.env` is loaded, so values placed only in `.env` do not apply to these two.
+
+---
+
+## Project Structure
 
 ```
-Food-Price-Comparison-Budget-Optimization-System/
-├── run.py                  # starts the server
-├── config.py               # settings (SECRET_KEY, database path)
-├── requirements.txt        # Python dependencies
-├── .env                    # secrets (not in Git)
-├── migrations/             # database migration files
+├── run.py              # starts the server
+├── config.py           # secret key and database settings
+├── requirements.txt
+├── migrations/         # database migrations
 └── app/
-    ├── __init__.py         # creates app, db, and login manager
-    ├── routes.py           # all routes
-    ├── models.py           # User, Product, Store, ProductStore, PriceHistory
-    ├── forms.py            # Flask-WTF forms, CATEGORIES, LOCATIONS
-    ├── services/           # business logic (add product, search, helpers)
-    ├── templates/          # Jinja2 pages
-    └── static/             # css/, js/, images/
+    ├── __init__.py     # app, database, and login setup
+    ├── routes.py       # page routes
+    ├── models.py       # database models
+    ├── forms.py        # forms, categories, locations
+    ├── services/       # add price, search, optimizer, helpers
+    ├── templates/      # Jinja2 pages
+    └── static/         # CSS, JavaScript, images
 ```
 
 ### Database
 
 ```
-users
 products ──< product_stores >── stores
-                  │
-                  └──< price_history >── users
+                   │
+                   └──< price_history >── users
 ```
 
 - `product_stores` holds the current price of a product in a store.
-- `price_history` logs every price report, with the user who submitted it.
+- `price_history` logs every price report and who submitted it.
 
 ---
 
-## 6. Installation
+## Team Workflow
 
-Requires **Python 3.10+** and **Git**.
-
-```bash
-# 1. Clone
-git clone https://github.com/jeffkkiel/Community-Driven-Food-Price-Comparison-Budget-Optimization-System.git
-cd Community-Driven-Food-Price-Comparison-Budget-Optimization-System
-
-# 2. Create and activate a virtual environment
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS / Linux
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Create the database
-flask db upgrade
-
-# 5. Run
-python run.py
-```
-
-Open **http://127.0.0.1:5000** and register an account.
-
-### Environment variables
-
-Create a `.env` file in the project root. It is ignored by Git.
-
-```
-SECRET_KEY=put-a-long-random-string-here
-PA_API_TOKEN=your-pythonanywhere-api-token
-```
-
-`SECRET_KEY` must stay the same between restarts, or users are logged out and forms fail CSRF checks.
+- The database (`app.db`) is not in Git, so each member has a local copy.
+- After `git pull`, run `flask --app run db upgrade`.
+- After changing `models.py`, run `flask --app run db migrate -m "describe change"`, then upgrade, and commit the new file in `migrations/versions/`.
 
 ---
 
-## 7. How to Use
+## Limitations and Future Work
 
-1. **Register** a username (4 to 20 characters) and a password (8 or more characters).
-2. **Add Price:** choose a category, then a product (or add a new one), then a city and store, then enter the quantity and total price.
-3. **Browse** products by category and open a product to compare its price across stores, or **search** a food name in the navbar.
-4. Open **Day Summary** or **Price History** to review reports by date, category, or city.
-5. Open **My Contributions** to see what you have submitted.
+- Prices come from the community and are not verified, so they may be wrong or outdated. There is no moderation yet.
+- Product names are free text, so "Jasmine Rice 1kg" and "Jasmine Rice (1 kg)" become two products.
+- There is no password reset.
 
----
+### Future Development
 
-## 8. Team Workflow
+- Receipt image upload that extracts product names, quantities, and prices
+- Stronger data validation to keep community-submitted prices accurate
+- More frequent price updates
+- More products and stores across more locations
+- Price per kg or liter, and ignoring old prices in the optimizer
 
-- The database file (`app.db`) is **not** in Git. Each person has a local database.
-- After every `git pull`, run `flask db upgrade`.
-- After changing `models.py`, run `flask db migrate -m "describe change"`, then `flask db upgrade`, and commit the new file in `migrations/versions/`.
-- Work on a branch for large changes, and tell the team before editing shared files (`models.py`, `routes.py`, `forms.py`).
-
-```bash
-git checkout -b feature-name
-git add .
-git commit -m "describe the change"
-git push -u origin feature-name
-```
+This project is a foundation for a community-driven platform that makes price information accessible and helps people budget their groceries.
 
 ---
 
-## 9. Deployment (PythonAnywhere)
+## Academic Note
 
-1. `git pull` in the project folder using a Bash console.
-2. `pip install -r requirements.txt` in the web app's virtualenv.
-3. `flask db upgrade` to update the live database.
-4. Make sure `.env` exists on the server with a fixed `SECRET_KEY`.
-5. Reload the web app from the **Web** tab.
-
----
-
-## 10. Limitations and Future Work
-
-- Prices depend on community contributions, so records can be outdated or wrong. There is no moderation yet.
-- Product names are free text (for example "Jasmine Rice 1kg"), so the same item typed differently becomes two products.
-- No password reset, because accounts have no email.
-- Planned: price-per-unit normalization (per kg or liter), a "Lowest price" tag, product images, and ignoring prices older than 30 days in the optimizer.
-
----
-
-## 11. License and Academic Note
-
-This project was made for academic purposes in S-CSPC212 (Discrete Structures). Prices shown are community-submitted and sample data, and are not official market prices.
+Made for academic purposes in S-CSPC212 (Discrete Structures). Prices shown are community-submitted or sample data, not official market prices.
